@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Birthday Invitation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- EmailJS SDK -->
+  <script type="text/javascript" src="https://cdn.emailjs.com/dist/email.min.js"></script>
+  <script type="text/javascript">
+    (function () {
+      emailjs.init('YOUR_PUBLIC_KEY'); // 🔁 Replace this with your EmailJS public key
+    })();
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+    }
+
+    .animated-background {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, #a78bfa, #d8b4fe, #a78bfa);
+      background-size: 400% 400%;
+      animation: gradient-animation 15s ease infinite;
+      z-index: -1;
+    }
+
+    @keyframes gradient-animation {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .button-no {
+      position: absolute;
+      transition: transform 0.15s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+      z-index: 10;
+    }
+
+    .message-box {
+      display: none;
+    }
+
+    .confetti-container {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 10px; height: 10px;
+      background-color: #d8b4fe;
+      opacity: 0;
+      animation: confetti-fall 2s ease-in-out forwards;
+    }
+
+    @keyframes confetti-fall {
+      0% {
+        transform: translateY(-100px) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    .pulse-card {
+      animation: pulse-glow 1s infinite alternate;
+    }
+
+    @keyframes pulse-glow {
+      from { box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2), 0 0 0 0 #d8b4fe; }
+      to { box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2), 0 0 20px 10px #d8b4fe; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+  <div class="animated-background"></div>
+
+  <div id="mainCard" class="bg-white p-8 md:p-12 rounded-3xl shadow-2xl text-center max-w-xl w-full relative overflow-hidden transition-all duration-500 ease-in-out">
+    <h1 class="text-3xl md:text-5xl font-bold text-gray-800 mb-8 leading-tight">
+      Do you want me on your birthday in Kolkata?
+    </h1>
+
+    <div id="buttonContainer" class="flex justify-center gap-6 relative p-4 md:p-8">
+      <button id="btnYes" class="bg-green-500 text-white font-semibold py-3 px-8 rounded-full shadow-lg hover:bg-green-600 transform hover:scale-105 transition duration-300">
+        Yes
+      </button>
+
+      <button id="btnNo" class="button-no bg-red-500 text-white font-semibold py-3 px-8 rounded-full shadow-lg hover:bg-red-600 transform hover:scale-105 transition duration-300">
+        No
+      </button>
+    </div>
+
+    <div id="messageBox" class="message-box bg-violet-100 text-violet-800 p-6 mt-8 rounded-xl border-2 border-violet-300 font-medium text-lg scale-0 transform transition-all duration-500 ease-out">
+      <h2 class="text-3xl md:text-4xl font-bold mb-2 animate-pulse">It's a Date! 🎉</h2>
+      <p>I'm so excited to celebrate with you in Kolkata!</p>
+    </div>
+
+    <div id="confettiContainer" class="confetti-container"></div>
+  </div>
+
+  <script>
+    const btnNo = document.getElementById('btnNo');
+    const btnYes = document.getElementById('btnYes');
+    const buttonContainer = document.getElementById('buttonContainer');
+    const messageBox = document.getElementById('messageBox');
+    const confettiContainer = document.getElementById('confettiContainer');
+    const mainCard = document.getElementById('mainCard');
+
+    function moveNoButton() {
+      const containerRect = buttonContainer.getBoundingClientRect();
+      const btnNoRect = btnNo.getBoundingClientRect();
+      const newX = Math.random() * (containerRect.width - btnNoRect.width);
+      const newY = Math.random() * (containerRect.height - btnNoRect.height);
+      btnNo.style.transform = `translate(${newX}px, ${newY}px) rotate(${Math.random() * 30 - 15}deg)`;
+    }
+
+    function createConfetti() {
+      const colors = ['#d8b4fe', '#c4b5fd', '#e9d5ff', '#a78bfa', '#fbcfe8', '#ffdf80', '#95f9c5'];
+      for (let i = 0; i < 100; i++) {
+        const confetti = document.createElement('div');
+        confetti.classList.add('confetti-piece');
+        confetti.style.left = `${Math.random() * 100}%`;
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.animationDelay = `${Math.random() * 2}s`;
+        confetti.addEventListener('animationend', () => confetti.remove());
+        confettiContainer.appendChild(confetti);
+      }
+    }
+
+    // Make "No" button dodge clicks and taps
+    btnNo.addEventListener('mouseover', moveNoButton);
+    btnNo.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      moveNoButton();
+    });
+    btnNo.addEventListener('touchend', (e) => {
+      e.preventDefault();
+    });
+    btnNo.addEventListener('click', (e) => {
+      e.preventDefault();
+      moveNoButton();
+    });
+
+    btnYes.addEventListener('click', () => {
+      btnYes.style.display = 'none';
+      btnNo.style.display = 'none';
+      mainCard.classList.add('pulse-card');
+
+      // ✉️ Send email via EmailJS
+      emailjs.send("YOUR_SERVICE_ID", "YOUR_TEMPLATE_ID", {
+        to_email: "ghoshvandana139@gmail.com",
+        message: "I'm coming to celebrate your birthday in Kolkata!",
+        from_name: "Birthday Guest"
+      }).then(() => {
+        console.log("Email sent successfully!");
+      }).catch((error) => {
+        console.error("Email failed to send:", error);
+      });
+
+      setTimeout(() => {
+        messageBox.style.display = 'block';
+        setTimeout(() => {
+          messageBox.style.transform = 'scale(1)';
+        }, 10);
+        createConfetti();
+        mainCard.classList.remove('pulse-card');
+      }, 500);
+    });
+
+    // Initial position of the No button
+    window.addEventListener('load', () => {
+      const yesRect = btnYes.getBoundingClientRect();
+      const noRect = btnNo.getBoundingClientRect();
+      btnNo.style.left = `${yesRect.right + 24 - (noRect.width / 2) - yesRect.left}px`;
+      btnNo.style.top = `${yesRect.top - buttonContainer.getBoundingClientRect().top}px`;
+    });
+  </script>
+
+</body>
+</html>
